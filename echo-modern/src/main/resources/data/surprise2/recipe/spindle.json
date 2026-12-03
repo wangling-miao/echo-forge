@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "EPC",
+    " R ",
+    "CPE"
+  ],
+  "key": {
+    "E": "surprise2:void_echo",
+    "P": "minecraft:popped_chorus_fruit",
+    "C": "minecraft:purpur_block",
+    "R": "minecraft:dragon_breath"
+  },
+  "result": {
+    "id": "surprise2:spindle"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "surprise2:talisman"
+    },
+    "title": {
+      "translate": "s12.advancement.tide.title"
+    },
+    "description": {
+      "translate": "s12.advancement.tide.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "surprise2:first_echo"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "surprise2",
+    "name": "Echo",
+    "version": "1.2.0",
+    "mcversion": "1.7.10",
+    "description": "A survival companion for mining, tending, and exploring.",
+    "authorList": [
+      "Surprise"
+    ]
+  }
+]

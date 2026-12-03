@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "surprise2:journal"
+    },
+    "title": {
+      "translate": "s12.advancement.complete.title"
+    },
+    "description": {
+      "translate": "s12.advancement.complete.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "surprise2:first_echo"
+}
