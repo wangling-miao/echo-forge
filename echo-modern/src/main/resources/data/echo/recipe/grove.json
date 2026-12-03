@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SS ",
+    "LEL",
+    " I "
+  ],
+  "key": {
+    "S": "minecraft:wheat_seeds",
+    "L": "#minecraft:leaves",
+    "E": "echo:leaf_echo",
+    "I": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "echo:grove"
+  }
+}

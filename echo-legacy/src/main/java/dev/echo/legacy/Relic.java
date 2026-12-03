@@ -59,7 +59,7 @@ final class Relic extends Item {
                     player.addPotionEffect(new PotionEffect(Potion.nightVision.id, 1300));
                     finish(player);
                 } else {
-                    Echo.action(player, "s12.talisman.dry");
+                    Echo.action(player, "echo.talisman.dry");
                 }
                 break;
             case EMBER:
@@ -82,7 +82,7 @@ final class Relic extends Item {
         boolean applied = route == Route.LEAF ? tend(player, world, x, y, z)
                 : weave(player, world, x, y, z, side, hitX, hitY, hitZ);
         if (applied) finish(player);
-        else Echo.action(player, route == Route.LEAF ? "s12.grove.empty" : "s12.spindle.empty");
+        else Echo.action(player, route == Route.LEAF ? "echo.grove.empty" : "echo.spindle.empty");
         return true;
     }
 
@@ -93,31 +93,31 @@ final class Relic extends Item {
         if (player.isSneaking()) {
             page = (page + 1) % routes.length;
             tag.setInteger("section", page);
-            Echo.action(player, "s12.journal.turned", page + 1, routes.length);
+            Echo.action(player, "echo.journal.turned", page + 1, routes.length);
         }
         Route section = routes[page];
         NBTTagCompound progress = Echo.data(player);
-        Echo.say(player, "s12.journal.heading", page + 1, routes.length, Echo.tip(section, "title"));
+        Echo.say(player, "echo.journal.heading", page + 1, routes.length, Echo.tip(section, "title"));
         if (progress.getBoolean(section.key + "_completed")) {
-            Echo.say(player, "s12.journal.stage.done");
+            Echo.say(player, "echo.journal.stage.done");
             player.addChatMessage(Echo.tip(section, "use"));
         } else if (player.inventory.hasItemStack(new ItemStack(section.tool))) {
-            Echo.say(player, "s12.journal.stage.use");
+            Echo.say(player, "echo.journal.stage.use");
             player.addChatMessage(Echo.tip(section, "use"));
         } else if (progress.getBoolean(section.key + "_seen") || player.inventory.hasItemStack(new ItemStack(section.echo))) {
-            Echo.say(player, "s12.journal.stage.craft", new net.minecraft.util.ChatComponentTranslation(section.tool.getUnlocalizedName() + ".name"));
-            Echo.say(player, "s12.legacy." + section.key + ".recipe");
+            Echo.say(player, "echo.journal.stage.craft", new net.minecraft.util.ChatComponentTranslation(section.tool.getUnlocalizedName() + ".name"));
+            Echo.say(player, "echo.legacy." + section.key + ".recipe");
         } else {
-            Echo.say(player, "s12.journal.stage.find");
+            Echo.say(player, "echo.journal.stage.find");
             player.addChatMessage(Echo.tip(section, "hint"));
         }
-        Echo.say(player, "s12.journal.progress", progress.getInteger(section.key), section.threshold);
-        Echo.say(player, "s12.journal.navigation", (page + 1) % routes.length + 1);
+        Echo.say(player, "echo.journal.progress", progress.getInteger(section.key), section.threshold);
+        Echo.say(player, "echo.journal.navigation", (page + 1) % routes.length + 1);
     }
 
     private boolean canUse(EntityPlayer player) {
         if (player.capabilities.isCreativeMode || player.inventory.hasItemStack(new ItemStack(route.echo))) return true;
-        Echo.action(player, "s12.tool.empty", new net.minecraft.util.ChatComponentTranslation(route.echo.getUnlocalizedName() + ".name"));
+        Echo.action(player, "echo.tool.empty", new net.minecraft.util.ChatComponentTranslation(route.echo.getUnlocalizedName() + ".name"));
         return false;
     }
 
@@ -145,15 +145,15 @@ final class Relic extends Item {
             tag.setInteger("mark_y", y);
             tag.setInteger("mark_z", z);
             tag.setInteger("waymark_dimension", player.dimension);
-            Echo.action(player, "s12.wayfinder.bound");
+            Echo.action(player, "echo.wayfinder.bound");
             return;
         }
         if (!tag.getBoolean("legacy_waymark")) {
-            Echo.action(player, "s12.wayfinder.unbound");
+            Echo.action(player, "echo.wayfinder.unbound");
             return;
         }
         if (tag.getInteger("waymark_dimension") != player.dimension) {
-            Echo.action(player, "s12.wayfinder.dimension");
+            Echo.action(player, "echo.wayfinder.dimension");
             return;
         }
 
@@ -162,10 +162,10 @@ final class Relic extends Item {
         int dz = tag.getInteger("mark_z") - z;
         double distance = Math.sqrt((double) dx * dx + (double) dy * dy + (double) dz * dz);
         if (distance < 4) {
-            Echo.action(player, "s12.wayfinder.arrived");
+            Echo.action(player, "echo.wayfinder.arrived");
             return;
         }
-        Echo.action(player, "s12.wayfinder.direction", direction(dx, dy, dz), (int) Math.ceil(distance));
+        Echo.action(player, "echo.wayfinder.direction", direction(dx, dy, dz), (int) Math.ceil(distance));
         Echo.complete(player, Route.TRAIL);
     }
 
@@ -191,10 +191,10 @@ final class Relic extends Item {
             }
         }
         if (nearest == 100) {
-            Echo.action(player, "s12.lens.empty");
+            Echo.action(player, "echo.lens.empty");
             return false;
         }
-        Echo.action(player, "s12.lens.hit", direction(ax, ay, az), (int) Math.ceil(Math.sqrt(nearest)));
+        Echo.action(player, "echo.lens.hit", direction(ax, ay, az), (int) Math.ceil(Math.sqrt(nearest)));
         return true;
     }
 
@@ -248,7 +248,7 @@ final class Relic extends Item {
         int dx = Math.abs(x), dy = Math.abs(y), dz = Math.abs(z);
         String word = dy > dx && dy > dz ? (y > 0 ? "up" : "down")
                 : dx >= dz ? (x > 0 ? "east" : "west") : (z > 0 ? "south" : "north");
-        return new net.minecraft.util.ChatComponentTranslation("s12.direction." + word);
+        return new net.minecraft.util.ChatComponentTranslation("echo.direction." + word);
     }
 
     private static NBTTagCompound tags(ItemStack stack) {

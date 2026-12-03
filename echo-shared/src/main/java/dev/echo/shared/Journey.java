@@ -20,7 +20,7 @@ public enum Journey {
     }
 
     public String translation(String detail) {
-        return "s12.journal." + key + "." + detail;
+        return "echo.journal." + key + "." + detail;
     }
 
     public static String region(int x, int z) {

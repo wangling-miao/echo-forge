@@ -34,10 +34,10 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.world.BlockEvent;
 
-@Mod(modid = Echo.ID, name = "Echo", version = "1.2.0", acceptedMinecraftVersions = "[1.7.10]",
+@Mod(modid = Echo.ID, name = "Echo", version = "2.0.0", acceptedMinecraftVersions = "[1.7.10]",
         dependencies = "required-after:Forge@[10.13.4.1614,)")
 public final class Echo {
-    static final String ID = "surprise2";
+    static final String ID = "echo";
     static final Item JOURNAL = named("journal", new Relic(null));
     private Achievement introduction;
     private Achievement firstEcho;
@@ -121,7 +121,7 @@ public final class Echo {
         for (Route route : Route.values()) {
             if (item != route.tool || data(event.player).getBoolean(route.key + "_crafted")) continue;
             data(event.player).setBoolean(route.key + "_crafted", true);
-            say(event.player, "s12.journal.crafted", tip(route, "use"));
+            say(event.player, "echo.journal.crafted", tip(route, "use"));
         }
     }
 
@@ -200,7 +200,7 @@ public final class Echo {
     private static void introduce(EntityPlayer player) {
         data(player).setBoolean("journal", true);
         player.triggerAchievement(instance.introduction);
-        say(player, "s12.journal.introduction");
+        say(player, "echo.journal.introduction");
     }
 
     static void advance(EntityPlayer player, Route route, int points) {
@@ -215,8 +215,8 @@ public final class Echo {
         if (!progress.getBoolean(route.key + "_seen")) {
             progress.setBoolean(route.key + "_seen", true);
             player.triggerAchievement(instance.firstEcho);
-            say(player, "s12.journal.stage.craft", new ChatComponentTranslation(route.tool.getUnlocalizedName() + ".name"));
-            say(player, "s12.legacy.recipe", tip(route, "use"));
+            say(player, "echo.journal.stage.craft", new ChatComponentTranslation(route.tool.getUnlocalizedName() + ".name"));
+            say(player, "echo.legacy.recipe", tip(route, "use"));
         }
     }
 
@@ -229,7 +229,7 @@ public final class Echo {
         player.triggerAchievement(instance.introduction);
         player.triggerAchievement(instance.firstEcho);
         player.triggerAchievement(route.achievement);
-        say(player, "s12.journal.completed", tip(route, "title"));
+        say(player, "echo.journal.completed", tip(route, "title"));
         for (Route entry : Route.values()) if (!progress.getBoolean(entry.key + "_completed")) return;
         player.triggerAchievement(instance.allPages);
     }
@@ -245,7 +245,7 @@ public final class Echo {
     }
 
     static ChatComponentTranslation tip(Route route, String action) {
-        String key = route == Route.VOID && (action.equals("hint") || action.equals("use")) ? "s12.legacy.void." : "s12.journal." + route.key + ".";
+        String key = route == Route.VOID && (action.equals("hint") || action.equals("use")) ? "echo.legacy.void." : "echo.journal." + route.key + ".";
         return new ChatComponentTranslation(key + action);
     }
 

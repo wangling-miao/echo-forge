@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#echo:cairn_biomes",
+  "features": "echo:cairn",
+  "step": "surface_structures"
+}

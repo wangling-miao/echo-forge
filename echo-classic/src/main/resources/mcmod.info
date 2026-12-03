@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "echo",
+    "name": "Echo",
+    "version": "2.0.0",
+    "mcversion": "1.12.2",
+    "description": "A survival companion for mining, tending, and exploring.",
+    "authorList": [
+      "wangling_miao"
+    ]
+  }
+]

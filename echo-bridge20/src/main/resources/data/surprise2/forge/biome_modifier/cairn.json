@@ -1,6 +1,0 @@
-{
-  "type": "forge:add_features",
-  "biomes": "#surprise2:cairn_biomes",
-  "features": "surprise2:cairn",
-  "step": "surface_structures"
-}

@@ -3,19 +3,19 @@ loaderVersion="[66,)"
 license="MIT"
 
 [[mods]]
-modId="surprise2"
-version="1.2.0"
+modId="echo"
+version="2.0.0"
 displayName="Echo"
 description='A survival companion for mining, tending, and exploring.'
 
-[[dependencies.surprise2]]
+[[dependencies.echo]]
 modId="forge"
 mandatory=true
 versionRange="[66.1,67)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.surprise2]]
+[[dependencies.echo]]
 modId="minecraft"
 mandatory=true
 versionRange="[26.3,26.4)"

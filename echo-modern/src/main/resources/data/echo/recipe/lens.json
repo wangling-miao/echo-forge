@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "IEI",
+    " S "
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "I": "minecraft:iron_ingot",
+    "E": "echo:vein_echo",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "echo:lens"
+  }
+}

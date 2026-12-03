@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "GEG",
+    " O "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass",
+    "E": "echo:ember_echo",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "echo:vessel"
+  }
+}

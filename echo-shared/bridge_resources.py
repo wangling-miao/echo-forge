@@ -10,16 +10,16 @@ def write(path, body):
 
 
 def generate(target, version):
-    classic = Path(__file__).resolve().parents[1] / 'surprise12/src/main/resources/assets/surprise2'
-    assets = target / 'assets/surprise2'
-    data = target / 'data/surprise2'
+    classic = Path(__file__).resolve().parents[1] / 'echo-classic/src/main/resources/assets/echo'
+    assets = target / 'assets/echo'
+    data = target / 'data/echo'
     twilight_only = {'dusk', 'dusk_lantern', 'dusk_echo'}
 
     for source in (classic / 'models/item').glob('*.json'):
         if source.stem in twilight_only:
             continue
         write(assets / 'models/item' / source.name, {
-            'parent': 'minecraft:item/generated', 'textures': {'layer0': f'surprise2:item/{source.stem}'},
+            'parent': 'minecraft:item/generated', 'textures': {'layer0': f'echo:item/{source.stem}'},
         })
         image = assets / 'textures/item' / (source.stem + '.png')
         image.parent.mkdir(parents=True, exist_ok=True)
@@ -31,10 +31,10 @@ def generate(target, version):
             if not line or line.startswith('#'):
                 continue
             key, text = line.split('=', 1)
-            if key.startswith('item.surprise2.') and key.endswith('.name'):
+            if key.startswith('item.echo.') and key.endswith('.name'):
                 key = key.removesuffix('.name')
             localized[key] = text
-        localized['itemGroup.surprise2.echo'] = '回响' if source.stem == 'zh_cn' else 'Echo'
+        localized['itemGroup.echo.echo'] = '回响' if source.stem == 'zh_cn' else 'Echo'
         write(assets / 'lang' / (source.stem + '.json'), localized)
 
     def ingredient(value):
@@ -75,11 +75,11 @@ def generate(target, version):
         write(data / 'loot_tables/cairns' / source.name, table)
 
     if version == '1.20.1':
-        write(data / 'worldgen/configured_feature/cairn.json', {'type': 'surprise2:cairn', 'config': {}})
-        write(data / 'worldgen/placed_feature/cairn.json', {'feature': 'surprise2:cairn', 'placement': []})
+        write(data / 'worldgen/configured_feature/cairn.json', {'type': 'echo:cairn', 'config': {}})
+        write(data / 'worldgen/placed_feature/cairn.json', {'feature': 'echo:cairn', 'placement': []})
         write(data / 'forge/biome_modifier/cairn.json', {
-            'type': 'forge:add_features', 'biomes': '#surprise2:cairn_biomes',
-            'features': 'surprise2:cairn', 'step': 'surface_structures',
+            'type': 'forge:add_features', 'biomes': '#echo:cairn_biomes',
+            'features': 'echo:cairn', 'step': 'surface_structures',
         })
         write(data / 'tags/worldgen/biome/cairn_biomes.json', {
             'replace': False, 'values': ['#minecraft:is_overworld', '#minecraft:is_nether', '#minecraft:is_end'],

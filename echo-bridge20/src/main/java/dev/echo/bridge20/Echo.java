@@ -40,7 +40,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 @Mod(Echo.ID)
 public final class Echo {
-    static final String ID = "surprise2";
+    static final String ID = "echo";
     private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, ID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
@@ -72,7 +72,7 @@ public final class Echo {
         ITEMS.register(FMLJavaModLoadingContext.get().getModEventBus());
         FEATURES.register(FMLJavaModLoadingContext.get().getModEventBus());
         TABS.register("echo", () -> CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup.surprise2.echo"))
+                .title(Component.translatable("itemGroup.echo.echo"))
                 .icon(() -> new ItemStack(JOURNAL.get()))
                 .displayItems((parameters, output) -> {
                     output.accept(JOURNAL.get());
@@ -100,7 +100,7 @@ public final class Echo {
         for (Route route : Route.values()) {
             if (event.getCrafting().getItem() != route.tool.get() || data(player).getBoolean(route.key + "_crafted")) continue;
             data(player).putBoolean(route.key + "_crafted", true);
-            say(player, "s12.journal.crafted", tip(route, "use"));
+            say(player, "echo.journal.crafted", tip(route, "use"));
         }
     }
 
@@ -220,7 +220,7 @@ public final class Echo {
         data(player).putBoolean("journal", true);
         unlock(player, "journal");
         award(player, "journal");
-        say(player, "s12.journal.introduction");
+        say(player, "echo.journal.introduction");
     }
 
     static void advance(ServerPlayer player, Route route, int amount) {
@@ -231,7 +231,7 @@ public final class Echo {
         discover(player);
         ItemStack reward = new ItemStack(route.echo.get(), total / route.threshold);
         give(player, reward.copy());
-        action(player, "s12.echo.found", reward.getDisplayName());
+        action(player, "echo.echo.found", reward.getDisplayName());
         if (!progress.getBoolean(route.key + "_seen")) {
             progress.putBoolean(route.key + "_seen", true);
             unlock(player, route.recipe);
@@ -249,7 +249,7 @@ public final class Echo {
         award(player, "journal");
         award(player, "first_echo");
         award(player, route.key);
-        say(player, "s12.journal.completed", tip(route, "title"));
+        say(player, "echo.journal.completed", tip(route, "title"));
         for (Route page : Route.values()) if (!progress.getBoolean(page.key + "_completed")) return;
         award(player, "complete");
     }

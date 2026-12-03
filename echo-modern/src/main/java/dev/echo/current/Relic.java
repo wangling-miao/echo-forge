@@ -55,7 +55,7 @@ final class Relic extends Item {
             }
             case TIDE -> {
                 if (!server.isInWater()) {
-                    Echo.action(server, "s12.talisman.dry");
+                    Echo.action(server, "echo.talisman.dry");
                     return InteractionResult.FAIL;
                 }
                 server.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 1300));
@@ -79,7 +79,7 @@ final class Relic extends Item {
 
         boolean used = route == Route.LEAF ? tend(server, context) : weave(server, context);
         if (!used) {
-            Echo.action(server, route == Route.LEAF ? "s12.grove.empty" : "s12.spindle.empty");
+            Echo.action(server, route == Route.LEAF ? "echo.grove.empty" : "echo.spindle.empty");
             return InteractionResult.FAIL;
         }
         finish(server, context.getItemInHand());
@@ -93,32 +93,32 @@ final class Relic extends Item {
             page = (page + 1) % routes.length;
             int selected = page;
             CustomData.update(DataComponents.CUSTOM_DATA, stack, state -> state.putInt("section", selected));
-            Echo.action(player, "s12.journal.turned", page + 1, routes.length);
+            Echo.action(player, "echo.journal.turned", page + 1, routes.length);
         }
         Route section = routes[page];
         CompoundTag progress = Echo.data(player);
-        Echo.say(player, "s12.journal.heading", page + 1, routes.length, Echo.tip(section, "title"));
+        Echo.say(player, "echo.journal.heading", page + 1, routes.length, Echo.tip(section, "title"));
         if (progress.getBooleanOr(section.key + "_completed", false)) {
-            Echo.say(player, "s12.journal.stage.done");
+            Echo.say(player, "echo.journal.stage.done");
             player.sendSystemMessage(Echo.tip(section, "use"));
         } else if (player.getInventory().contains(item -> item.is(section.tool.get()))) {
-            Echo.say(player, "s12.journal.stage.use");
+            Echo.say(player, "echo.journal.stage.use");
             player.sendSystemMessage(Echo.tip(section, "use"));
         } else if (progress.getBooleanOr(section.key + "_seen", false) || player.getInventory().contains(item -> item.is(section.echo.get()))) {
-            Echo.say(player, "s12.journal.stage.craft", new ItemStack(section.tool.get()).getDisplayName());
+            Echo.say(player, "echo.journal.stage.craft", new ItemStack(section.tool.get()).getDisplayName());
             player.sendSystemMessage(Echo.tip(section, "unlocked"));
         } else {
-            Echo.say(player, "s12.journal.stage.find");
+            Echo.say(player, "echo.journal.stage.find");
             player.sendSystemMessage(Echo.tip(section, "hint"));
         }
-        Echo.say(player, "s12.journal.progress", progress.getIntOr(section.key, 0), section.threshold);
-        Echo.say(player, "s12.journal.navigation", (page + 1) % routes.length + 1);
+        Echo.say(player, "echo.journal.progress", progress.getIntOr(section.key, 0), section.threshold);
+        Echo.say(player, "echo.journal.navigation", (page + 1) % routes.length + 1);
     }
 
     private boolean canUse(ServerPlayer player) {
         if (player.isSpectator()) return false;
         if (player.isCreative() || player.getInventory().contains(item -> item.is(route.echo.get()))) return true;
-        Echo.action(player, "s12.tool.empty", new ItemStack(route.echo.get()).getDisplayName());
+        Echo.action(player, "echo.tool.empty", new ItemStack(route.echo.get()).getDisplayName());
         return false;
     }
 
@@ -144,25 +144,25 @@ final class Relic extends Item {
                 state.putLong("waymark", position.asLong());
                 state.putString("waymark_dimension", dimension);
             });
-            Echo.action(player, "s12.wayfinder.bound");
+            Echo.action(player, "echo.wayfinder.bound");
             return;
         }
         CompoundTag state = tag(stack);
         if (!state.contains("waymark")) {
-            Echo.action(player, "s12.wayfinder.unbound");
+            Echo.action(player, "echo.wayfinder.unbound");
             return;
         }
         if (!dimension.equals(state.getStringOr("waymark_dimension", ""))) {
-            Echo.action(player, "s12.wayfinder.dimension");
+            Echo.action(player, "echo.wayfinder.dimension");
             return;
         }
         BlockPos delta = BlockPos.of(state.getLongOr("waymark", 0)).subtract(position);
         double distance = Math.sqrt(delta.distSqr(BlockPos.ZERO));
         if (distance < 4) {
-            Echo.action(player, "s12.wayfinder.arrived");
+            Echo.action(player, "echo.wayfinder.arrived");
             return;
         }
-        Echo.action(player, "s12.wayfinder.direction", direction(delta), (int) Math.ceil(distance));
+        Echo.action(player, "echo.wayfinder.direction", direction(delta), (int) Math.ceil(distance));
         Echo.complete(player, Route.TRAIL);
     }
 
@@ -182,10 +182,10 @@ final class Relic extends Item {
             }
         }
         if (best == null) {
-            Echo.action(player, "s12.lens.empty");
+            Echo.action(player, "echo.lens.empty");
             return false;
         }
-        Echo.action(player, "s12.lens.hit", direction(best.subtract(center)), (int) Math.ceil(Math.sqrt(closest)));
+        Echo.action(player, "echo.lens.hit", direction(best.subtract(center)), (int) Math.ceil(Math.sqrt(closest)));
         return true;
     }
 
@@ -243,6 +243,6 @@ final class Relic extends Item {
     }
 
     private static Component direction(BlockPos delta) {
-        return Component.translatable("s12.direction." + Direction.getNearest(delta, Direction.NORTH).getName());
+        return Component.translatable("echo.direction." + Direction.getNearest(delta, Direction.NORTH).getName());
     }
 }

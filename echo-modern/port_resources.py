@@ -4,10 +4,10 @@ import shutil
 
 
 here = Path(__file__).parent
-classic = here.parent / 'surprise12/src/main/resources/assets/surprise2'
+classic = here.parent / 'echo-classic/src/main/resources/assets/echo'
 out = here / 'src/main/resources'
-assets = out / 'assets/surprise2'
-data = out / 'data/surprise2'
+assets = out / 'assets/echo'
+data = out / 'data/echo'
 optional = {'dusk_lantern', 'dusk_echo', 'dusk'}
 renamed_items = {'minecraft:chorus_fruit_popped': 'minecraft:popped_chorus_fruit'}
 
@@ -22,9 +22,9 @@ for source in (classic / 'models/item').glob('*.json'):
     if name in optional:
         continue
     model = json.loads(source.read_text())
-    model['textures']['layer0'] = f'surprise2:item/{name}'
+    model['textures']['layer0'] = f'echo:item/{name}'
     write(assets / 'models/item' / source.name, model)
-    write(assets / 'items' / source.name, {'model': {'type': 'minecraft:model', 'model': f'surprise2:item/{name}'}})
+    write(assets / 'items' / source.name, {'model': {'type': 'minecraft:model', 'model': f'echo:item/{name}'}})
     target = assets / 'textures/item' / f'{name}.png'
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(classic / 'textures/items' / target.name, target)
@@ -33,10 +33,10 @@ for source in (classic / 'lang').glob('*.lang'):
     strings = {}
     for row in source.read_text().splitlines():
         key, value = row.split('=', 1)
-        if key.startswith('item.surprise2.') and key.endswith('.name'):
+        if key.startswith('item.echo.') and key.endswith('.name'):
             key = key.removesuffix('.name')
         strings[key] = value
-    strings['itemGroup.surprise2.echo'] = '回响' if source.stem == 'zh_cn' else 'Echo'
+    strings['itemGroup.echo.echo'] = '回响' if source.stem == 'zh_cn' else 'Echo'
     write(assets / 'lang' / (source.stem + '.json'), strings)
 
 

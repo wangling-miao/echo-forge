@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "CEC",
+    " R "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:compass",
+    "E": "echo:trail_echo",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "echo:wayfinder"
+  }
+}
