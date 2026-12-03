@@ -1,0 +1,182 @@
+name: Build and release Echo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - VERSION
+      - .github/workflows/release.yml
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: echo-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.prepare.outputs.sha }}
+      version: ${{ steps.prepare.outputs.version }}
+      publish: ${{ steps.prepare.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Normalize and validate source
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f scripts/normalize-echo.py ]; then
+            test "$GITHUB_REF" = refs/heads/main
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            python3 scripts/normalize-echo.py
+            git add -A
+            python3 scripts/verify-release.py
+            git commit -m 'refactor: normalize Echo namespace across all Forge versions'
+            git push origin HEAD:main
+          else
+            python3 scripts/verify-release.py
+          fi
+          version="$(tr -d '\r\n' < VERSION)"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          sha="$(git rev-parse HEAD)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "Release v$version already exists"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: echo-legacy
+            minecraft: '1.7.10'
+            java: '8'
+          - module: echo-classic
+            minecraft: '1.12.2'
+            java: '8'
+          - module: echo-bridge16
+            minecraft: '1.16.5'
+            java: '17'
+          - module: echo-bridge20
+            minecraft: '1.20.1'
+            java: '17'
+          - module: echo-modern
+            minecraft: '26.3'
+            java: '25'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        if: matrix.module == 'echo-bridge16'
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Remember Java 8 toolchain
+        if: matrix.module == 'echo-bridge16'
+        run: echo "ECHO_JAVA8=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Build Forge mod
+        working-directory: ${{ matrix.module }}
+        env:
+          MODULE: ${{ matrix.module }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          if [ "$MODULE" = echo-bridge16 ]; then
+            ./gradlew --no-daemon -Porg.gradle.java.installations.paths="$ECHO_JAVA8" build
+          elif [ "$MODULE" = echo-legacy ]; then
+            ./gradlew --no-daemon -Dhttps.protocols=TLSv1.2 build
+          else
+            ./gradlew --no-daemon build
+          fi
+      - name: Verify and stage release JAR
+        env:
+          MODULE: ${{ matrix.module }}
+          MC: ${{ matrix.minecraft }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="$MODULE/build/libs/echo-$VERSION.jar"
+          test -f "$jar"
+          python3 scripts/verify-release.py --jar "$jar" --version "$VERSION"
+          mkdir -p dist
+          cp "$jar" "dist/Echo-$MC-$VERSION.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Echo-${{ matrix.minecraft }}
+          path: dist/*.jar
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, build]
+    if: needs.prepare.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Echo-*
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for mc in 1.7.10 1.12.2 1.16.5 1.20.1 26.3; do
+            test -f "dist/Echo-$mc-$VERSION.jar"
+          done
+          tag="v$VERSION"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            test "$(git rev-list -n 1 "$tag")" = "$SHA"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          if [ "$VERSION" = "2.0.0" ]; then
+            printf '%s\n' '模组 ID 与资源命名空间统一为 echo，游戏显示名称为 Echo。' '旧版存档的物品、配方、进度和札记数据没有自动迁移。建议新建存档；升级旧存档前请完整备份。' > release-notes.md
+            gh release create "$tag" dist/*.jar --target "$SHA" --title "Echo $VERSION" --notes-file release-notes.md
+          else
+            gh release create "$tag" dist/*.jar --target "$SHA" --title "Echo $VERSION" --generate-notes
+          fi
